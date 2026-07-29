@@ -12,6 +12,7 @@ from openood.evaluators.metrics import compute_all_metrics
 from openood.postprocessors import BasePostprocessor
 from openood.networks.ash_net import ASHNet
 from openood.networks.react_net import ReactNet
+from openood.networks.plf_net import PLFNet
 from openood.networks.scale_net import ScaleNet
 from openood.networks.adascale_net import AdaScaleANet, AdaScaleLNet
 
@@ -115,6 +116,8 @@ class Evaluator:
             net = ReactNet(net)
         elif postprocessor_name == 'ash':
             net = ASHNet(net)
+        elif postprocessor_name == 'plf':
+            net = PLFNet(net)
         elif postprocessor_name == 'scale':
             net = ScaleNet(net)
         elif postprocessor_name == 'adascale_a':
@@ -162,7 +165,12 @@ class Evaluator:
         # perform hyperparameter search if have not done so
         if (self.postprocessor.APS_mode
                 and not self.postprocessor.hyperparam_search_done):
-            self.hyperparam_search()
+            print("Performing hyperparameter search for postprocessor...")
+            # self.hyperparam_search_bayesion()
+            if postprocessor_name == "plf":
+                self.hyperparam_search_bayesion()
+            else:
+                self.hyperparam_search()
 
         self.net.eval()
 
@@ -380,6 +388,139 @@ class Evaluator:
               flush=True)
         print(u'\u2500' * 70, flush=True)
         print('', flush=True)
+
+    def hyperparam_search_bayesion(self):
+        print("Starting automatic parameter search (BO)")
+        from skopt import Optimizer
+        from skopt.space import Real
+        from skopt.space import Integer
+        from tqdm import tqdm
+        import random
+
+        seed = 0
+        random.seed(seed)
+        np.random.seed(seed)
+        torch.manual_seed(seed)
+        torch.cuda.manual_seed_all(seed)
+
+        max_auroc = -np.inf
+        best_hyperparam = None
+
+        hyperparam_names = []
+        hyperparam_list = []
+        bo_search_space_list = []
+        count = 0
+
+
+        for name in self.postprocessor.args_dict.keys():
+            if name == "bo_training":
+                break
+            hyperparam_names.append(name)
+            count += 1
+
+        print(f"running BO search for {count} parameters")
+
+        # hyperparam_list min and max to create Bayesion search space (max/min + type)
+        for name in hyperparam_names:
+            hyperparam_list.append(self.postprocessor.args_dict[name])
+            max_val = max(self.postprocessor.args_dict[name])
+            min_val = min(self.postprocessor.args_dict[name])
+            if isinstance(self.postprocessor.args_dict[name][0], int):
+                bo_search_space = Integer(min_val, max_val, name=name)
+            elif isinstance(self.postprocessor.args_dict[name][0], float):
+                bo_search_space = Real(min_val, max_val, name=name)
+            bo_search_space_list.append(bo_search_space)
+
+
+        # Bo Training args
+        bo_training_args = self.postprocessor.args_dict["bo_training"]
+
+        # init acq_func
+        acq_map = {"gp_hedge": "gp_hedge", "ei": "EI", "pi": "PI", "lcb": "LCB"} # used gp_hedge as a default first choice
+        acq_func = bo_training_args.acq_func if bo_training_args.acq_func is not None else "gp_hedge"
+        acq_func = acq_map[acq_func]
+
+        # total bo steps
+        n_initial_points = bo_training_args.n_init if bo_training_args.n_init is not None else 80
+        n_bo_points = bo_training_args.n_bo_points if bo_training_args.n_bo_points is not None else 20
+
+        total_steps = n_bo_points + n_initial_points
+        step = 0
+
+        # bo batch
+        bo_batch = bo_training_args.bo_batch if bo_training_args.bo_batch is not None else 8
+
+        print(f"n_initial_points: {n_initial_points}, n_bo_points: {n_bo_points}, bo_batch: {bo_batch}")
+
+        # init optimizer
+        opt = Optimizer(
+            bo_search_space_list,
+            base_estimator="GP",
+            acq_func=acq_func,
+            n_initial_points=n_initial_points,
+            random_state=0,
+        )
+
+        # init pbar
+        pbar = tqdm(total=(total_steps), desc="Automatic parameter search (BO)....")
+
+        # caches features
+        id_layer_list, id_gt = self.postprocessor.cache_inference(
+            self.net, self.dataloader_dict['id']['val'], progress=True)
+
+        pred_cached, conf_cached = (
+            self.postprocessor.postprocess_on_cached_feats(
+                self.net,
+                id_layer_list
+            )
+        )
+
+        ood_layer_list, ood_gt = self.postprocessor.cache_inference(
+            self.net, self.dataloader_dict['ood']['val'], progress=True)
+        ood_gt = -1 * np.ones_like(ood_gt)  # hard set to -1 as ood
+
+        # start bo optimization
+        while step < total_steps:
+            curr_batch_size = min(bo_batch, total_steps - step)
+            batch_hyperparam_combination = opt.ask(n_points=curr_batch_size)
+            batch_objs = []
+
+            phase = "INIT" if step < n_initial_points else "BO"
+            pbar.set_description(f"Stage - {phase}: ")
+
+            for i, hyperparam in enumerate(batch_hyperparam_combination):
+                self.postprocessor.set_hyperparam(hyperparam)
+
+                id_pred, id_conf  = self.postprocessor.postprocess_on_cached_feats(
+                    self.net, id_layer_list)
+                ood_pred, ood_conf = self.postprocessor.postprocess_on_cached_feats(
+                    self.net, ood_layer_list)
+
+                pred = np.concatenate([id_pred, ood_pred])
+                conf = np.concatenate([id_conf, ood_conf])
+                label = np.concatenate([id_gt, ood_gt])
+                ood_metrics = compute_all_metrics(conf, label, pred)
+                auroc = ood_metrics[1]
+                batch_objs.append(1.0 - float(auroc))
+
+                if auroc > max_auroc:
+                    best_hyperparam = list(hyperparam)
+                    max_auroc = auroc
+
+            opt.tell(batch_hyperparam_combination, batch_objs)
+
+            step += curr_batch_size
+            pbar.update(curr_batch_size)
+            pbar.set_postfix(auroc=auroc, max_auroc=max_auroc)
+
+        pbar.close()
+        print("Best AUROC: ", max_auroc)
+        print("Best Hyperparams: ", best_hyperparam)
+
+        self.postprocessor.set_hyperparam(best_hyperparam)
+        print('Final hyperparam: {}'.format(
+            self.postprocessor.get_hyperparam()))
+        self.postprocessor.hyperparam_search_done = True
 
     def hyperparam_search(self):
         print('Starting automatic parameter search...')

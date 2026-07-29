@@ -244,7 +244,8 @@ DATA_INFO = {
         },
         'csid': {
             'datasets':
-            ['imagenet_v2', 'imagenet_c', 'imagenet_r', 'imagenet_es'],
+            # ['imagenet_v2', 'imagenet_c', 'imagenet_r', 'imagenet_es'],
+            ['imagenet_v2', 'imagenet_c', 'imagenet_r'],
             'imagenet_v2': {
                 'data_dir': 'images_largescale/',
                 'imglist_path':
@@ -273,7 +274,11 @@ DATA_INFO = {
                 'benchmark_imglist/imagenet/val_openimage_o.txt'
             },
             'near': {
-                'datasets': ['ssb_hard', 'ninco'],
+                'datasets': ['ssb_hard', 'ninco', 'imagenet_c', "imagenet_v2", 'imagenet_r', \
+                             'BROAD_adversarial_autoattack', 'BROAD_adversarial_pgd', \
+                             'BROAD_synthetic_diffusion', 'BROAD_synthetic_gan', \
+                             'BROAD_CoComageNet'],
+                # 'datasets': ['ssb_hard', 'ninco'],
                 'ssb_hard': {
                     'data_dir': 'images_largescale/',
                     'imglist_path':
@@ -282,7 +287,52 @@ DATA_INFO = {
                 'ninco': {
                     'data_dir': 'images_largescale/',
                     'imglist_path': 'benchmark_imglist/imagenet/test_ninco.txt'
-                }
+                },
+                'imagenet_v2': {
+                    'data_dir': 'images_largescale/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/test_imagenet_v2.txt'
+                },
+                'imagenet_c': {
+                    'data_dir': 'images_largescale/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/test_imagenet_c.txt'
+                },
+                'imagenet_r': {
+                    'data_dir': 'images_largescale/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/test_imagenet_r.txt'
+                },
+                'imagenet_es': {
+                    'data_dir': 'images_largescale/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/test_imagenet_es.txt'
+                },
+                'BROAD_adversarial_autoattack': {
+                    'data_dir': 'images_largescale/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/test_BROAD_adversarial_autoattack_resnet_imagenet.txt'
+                },
+                'BROAD_adversarial_pgd': {
+                    'data_dir': 'images_largescale/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/test_BROAD_adversarial_pgd_resnet_imagenet.txt'
+                },
+                'BROAD_synthetic_diffusion': {
+                    'data_dir': 'images_largescale/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/test_BROAD_synthetic_diffusion.txt'
+                },
+                'BROAD_synthetic_gan': {
+                    'data_dir': 'images_largescale/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/test_BROAD_synthetic_gan.txt'
+                },
+                'BROAD_CoComageNet': {
+                    'data_dir': 'images_largescale/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/test_BROAD_CoComageNet.txt'
+                },
             },
             'far': {
                 'datasets': ['inaturalist', 'textures', 'openimage_o'],

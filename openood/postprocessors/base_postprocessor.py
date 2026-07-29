@@ -43,3 +43,25 @@ class BasePostprocessor:
         label_list = torch.cat(label_list).numpy().astype(int)
 
         return pred_list, conf_list, label_list
+
+    @torch.no_grad()
+    def cache_inference(self,
+                  net: nn.Module,
+                  data_loader: DataLoader,
+                  progress: bool = True):
+        net.eval()
+        layer_list, label_list = [], []
+        for batch in tqdm(data_loader,
+                          disable=not progress or not comm.is_main_process()):
+            data = batch['data'].cuda()
+            label = batch['label'].cuda()
+            _, feats = net(data, return_feature=True)
+
+            layer_list.append(feats.detach().cpu())
+            label_list.append(label.cpu())
+
+        # convert values into numpy array
+        layer_list = torch.cat(layer_list)
+        label_list = torch.cat(label_list).numpy().astype(int)
+
+        return layer_list, label_list
