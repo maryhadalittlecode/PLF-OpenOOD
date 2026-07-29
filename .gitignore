@@ -179,3 +179,5 @@ outputs/*
 results/*
 scripts_local/*
 ~/*
+outputs/
+results/
