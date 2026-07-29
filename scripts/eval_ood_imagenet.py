@@ -46,8 +46,10 @@ parser.add_argument('--save-csv', action='store_true')
 parser.add_argument('--save-score', action='store_true')
 parser.add_argument('--fsood', action='store_true')
 parser.add_argument('--batch-size', default=200, type=int)
+parser.add_argument('--save_path', type=str)
 args = parser.parse_args()
 
+os.makedirs(args.save_path, exist_ok=True)
 if not args.tvs_pretrained:
     assert args.ckpt_path is not None
     root = '/'.join(args.ckpt_path.split('/')[:-1])
@@ -62,10 +64,11 @@ else:
 # 'openmax', 'msp', 'temp_scaling', 'odin'...
 postprocessor_name = args.postprocessor
 # load pre-setup postprocessor if exists
+
 if os.path.isfile(
-        os.path.join(root, 'postprocessors', f'{postprocessor_name}.pkl')):
+        os.path.join(args.save_path, 'postprocessors', f'{postprocessor_name}.pkl')):
     with open(
-            os.path.join(root, 'postprocessors', f'{postprocessor_name}.pkl'),
+            os.path.join(args.save_path, 'postprocessors', f'{postprocessor_name}.pkl'),
             'rb') as f:
         postprocessor = pickle.load(f)
 else:
@@ -148,8 +151,8 @@ evaluator = Evaluator(
     num_workers=8)
 
 # load pre-computed scores if exists
-if os.path.isfile(os.path.join(root, 'scores', f'{postprocessor_name}.pkl')):
-    with open(os.path.join(root, 'scores', f'{postprocessor_name}.pkl'),
+if os.path.isfile(os.path.join(args.save_path, 'scores', f'{postprocessor_name}.pkl')):
+    with open(os.path.join(args.save_path, 'scores', f'{postprocessor_name}.pkl'),
               'rb') as f:
         scores = pickle.load(f)
     update(evaluator.scores, scores)
@@ -158,7 +161,7 @@ if os.path.isfile(os.path.join(root, 'scores', f'{postprocessor_name}.pkl')):
 # save postprocessor for future reuse
 if hasattr(evaluator.postprocessor, 'setup_flag'
            ) or evaluator.postprocessor.hyperparam_search_done is True:
-    pp_save_root = os.path.join(root, 'postprocessors')
+    pp_save_root = os.path.join(args.save_path, 'postprocessors')
     if not os.path.exists(pp_save_root):
         os.makedirs(pp_save_root)
 
@@ -173,17 +176,16 @@ metrics = evaluator.eval_ood(fsood=args.fsood)
 
 # saving and recording
 if args.save_csv:
-    saving_root = os.path.join(root, 'ood' if not args.fsood else 'fsood')
-    if not os.path.exists(saving_root):
-        os.makedirs(saving_root)
-
+    saving_root = os.path.join(args.save_path, 'ood' if not args.fsood else 'fsood')
+    
+    os.makedirs(saving_root, exist_ok=True)
     if not os.path.isfile(
             os.path.join(saving_root, f'{postprocessor_name}.csv')):
         metrics.to_csv(os.path.join(saving_root, f'{postprocessor_name}.csv'),
                        float_format='{:.2f}'.format)
 
 if args.save_score:
-    score_save_root = os.path.join(root, 'scores')
+    score_save_root = os.path.join(args.save_path, 'scores')
     if not os.path.exists(score_save_root):
         os.makedirs(score_save_root)
     with open(os.path.join(score_save_root, f'{postprocessor_name}.pkl'),

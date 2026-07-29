@@ -167,7 +167,8 @@ class Evaluator:
                 and not self.postprocessor.hyperparam_search_done):
             print("Performing hyperparameter search for postprocessor...")
             # self.hyperparam_search_bayesion()
-            if postprocessor_name == "plf":
+            if postprocessor_name == "plf" or postprocessor_name == "react" or postprocessor_name == "ash" or postprocessor_name == "vra":
+                print("=======Starting Bo =========")
                 self.hyperparam_search_bayesion()
             else:
                 self.hyperparam_search()

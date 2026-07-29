@@ -234,8 +234,12 @@ DATA_INFO = {
                 'imglist_path': 'benchmark_imglist/imagenet/train_imagenet.txt'
             },
             'val': {
+                # OPENOOD STANDARD
+                # 'data_dir': 'images_largescale/',
+                # 'imglist_path': 'benchmark_imglist/imagenet/val_imagenet.txt'
+                # ABLATION (balance the size of ID and OOD)
                 'data_dir': 'images_largescale/',
-                'imglist_path': 'benchmark_imglist/imagenet/val_imagenet.txt'
+                'imglist_path': 'benchmark_imglist/imagenet/ablation/val_val_imagenet.txt'
             },
             'test': {
                 'data_dir': 'images_largescale/',
@@ -269,24 +273,54 @@ DATA_INFO = {
         },
         'ood': {
             'val': {
+                # OPENOOD Standard
+                # 'data_dir': 'images_largescale/',
+                # 'imglist_path':
+                # 'benchmark_imglist/imagenet/val_openimage_o.txt'
+                # SSB
                 'data_dir': 'images_largescale/',
                 'imglist_path':
-                'benchmark_imglist/imagenet/val_openimage_o.txt'
+                'benchmark_imglist/imagenet/ablation/val_test_ssb_hard.txt'
+                # NICO
+                # 'data_dir': 'images_largescale/',
+                # 'imglist_path':
+                # 'benchmark_imglist/imagenet/ablation/val_test_ninco.txt'
+                # INATURALIST
+                # 'data_dir': 'images_largescale/',
+                # 'imglist_path':
+                # 'benchmark_imglist/imagenet/ablation/val_test_inaturalist.txt'
+                # TEXTURE
+                # 'data_dir': 'images_classic/',
+                # 'imglist_path':
+                # 'benchmark_imglist/imagenet/ablation/val_test_textures.txt'
+                # OPENIMAGE-O
+                # 'data_dir': 'images_largescale/',
+                # 'imglist_path':
+                # 'benchmark_imglist/imagenet/ablation/val_test_openimage_o.txt'
             },
             'near': {
-                'datasets': ['ssb_hard', 'ninco', 'imagenet_c', "imagenet_v2", 'imagenet_r', \
-                             'BROAD_adversarial_autoattack', 'BROAD_adversarial_pgd', \
-                             'BROAD_synthetic_diffusion', 'BROAD_synthetic_gan', \
-                             'BROAD_CoComageNet'],
-                # 'datasets': ['ssb_hard', 'ninco'],
+                # 'datasets': ['ssb_hard', 'ninco', 'imagenet_c', "imagenet_v2", 'imagenet_r', \
+                #              'BROAD_adversarial_autoattack', 'BROAD_adversarial_pgd', \
+                #              'BROAD_synthetic_diffusion', 'BROAD_synthetic_gan', \
+                #              'BROAD_CoComageNet'],
+                'datasets': ['ssb_hard_ablation', 'ninco_ablation', 'ssb_hard', 'ninco'],
                 'ssb_hard': {
                     'data_dir': 'images_largescale/',
                     'imglist_path':
                     'benchmark_imglist/imagenet/test_ssb_hard.txt'
                 },
+                'ssb_hard_ablation': {
+                    'data_dir': 'images_largescale/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/ablation/test_test_ssb_hard.txt'
+                },
                 'ninco': {
                     'data_dir': 'images_largescale/',
                     'imglist_path': 'benchmark_imglist/imagenet/test_ninco.txt'
+                },
+                'ninco_ablation': {
+                    'data_dir': 'images_largescale/',
+                    'imglist_path': 'benchmark_imglist/imagenet/ablation/test_test_ninco.txt'
                 },
                 'imagenet_v2': {
                     'data_dir': 'images_largescale/',
@@ -335,23 +369,41 @@ DATA_INFO = {
                 },
             },
             'far': {
-                'datasets': ['inaturalist', 'textures', 'openimage_o'],
+                # 'datasets': ['inaturalist', 'textures', 'openimage_o'],
+                'datasets': ['inaturalist_ablation', 'textures_ablation', 'openimage_o_ablation', 'inaturalist', 'textures', 'openimage_o'],
                 'inaturalist': {
                     'data_dir':
                     'images_largescale/',
                     'imglist_path':
                     'benchmark_imglist/imagenet/test_inaturalist.txt'
                 },
+                'inaturalist_ablation': {
+                    'data_dir':
+                    'images_largescale/',
+                    'imglist_path':
+                    "benchmark_imglist/imagenet/ablation/test_test_inaturalist.txt"
+                },
                 'textures': {
                     'data_dir': 'images_classic/',
                     'imglist_path':
                     'benchmark_imglist/imagenet/test_textures.txt'
+                },
+                'textures_ablation': {
+                    'data_dir': 'images_classic/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/ablation/test_test_textures.txt'
                 },
                 'openimage_o': {
                     'data_dir':
                     'images_largescale/',
                     'imglist_path':
                     'benchmark_imglist/imagenet/test_openimage_o.txt'
+                },
+                'openimage_o_ablation': {
+                    'data_dir':
+                    'images_largescale/',
+                    'imglist_path':
+                    'benchmark_imglist/imagenet/ablation/test_test_openimage_o.txt'
                 },
             },
         }
@@ -503,6 +555,9 @@ def get_id_ood_dataloader(id_name, data_root, preprocessor, **loader_kwargs):
     # id
     sub_dataloader_dict = {}
     for split in data_info['id'].keys():
+        print("id split ", split)
+        print("id data from ", os.path.join(data_root,
+                                     data_info['id'][split]['imglist_path']))
         dataset = ImglistDataset(
             name='_'.join((id_name, split)),
             imglist_pth=os.path.join(data_root,
@@ -537,8 +592,8 @@ def get_id_ood_dataloader(id_name, data_root, preprocessor, **loader_kwargs):
     dataloader_dict['ood'] = {}
     for split in data_info['ood'].keys():
         split_config = data_info['ood'][split]
-
         if split == 'val':
+            print("ood data from: ", os.path.join(data_root,split_config['imglist_path']) )
             # validation set
             dataset = ImglistDataset(
                 name='_'.join((id_name, 'ood', split)),
