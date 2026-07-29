@@ -47,12 +47,22 @@ class ReactPostprocessor(BasePostprocessor):
         energyconf = torch.logsumexp(output.data.cpu(), dim=1)
         return pred, energyconf
 
+    @torch.no_grad()
+    def postprocess_on_cached_feats(self, net, last_layer):
+        output = net.threshold(last_layer, self.threshold)
+        score = torch.softmax(output, dim=1)
+        _, pred = torch.max(score, dim=1)
+        pred = pred.detach().cpu().numpy()
+        energyconf = torch.logsumexp(output.data.cpu(), dim=1)
+        energyconf = energyconf.detach().cpu().numpy()
+        return pred, energyconf
+
+
     def set_hyperparam(self, hyperparam: list):
         self.percentile = hyperparam[0]
         self.threshold = np.percentile(self.activation_log.flatten(),
                                        self.percentile)
-        print('Threshold at percentile {:2d} over id data is: {}'.format(
-            self.percentile, self.threshold))
+        print(f'Threshold at percentile {self.percentile} over id data is: {self.threshold}')
 
     def get_hyperparam(self):
         return self.percentile

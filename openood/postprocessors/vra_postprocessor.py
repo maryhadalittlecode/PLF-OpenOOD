@@ -55,6 +55,22 @@ class VRAPostprocessor(BasePostprocessor):
         energyconf = torch.logsumexp(logit_ood.data.cpu(), dim=1)
         return pred, energyconf
 
+
+    @torch.no_grad()
+    def postprocess_on_cached_feats(self, net, last_layer):
+        device = next(net.parameters()).device
+        feature_ood = last_layer.clip(min=self.threshold_low,
+                                       max=self.threshold_high)
+        feature_ood = feature_ood.view(feature_ood.size(0), -1)
+        feature_ood = feature_ood.to(device)
+        logit_ood = net.fc(feature_ood)
+        score = torch.softmax(logit_ood, dim=1)
+        _, pred = torch.max(score, dim=1)
+        pred = pred.detach().cpu().numpy()
+        energyconf = torch.logsumexp(logit_ood.data.cpu(), dim=1)
+        energyconf = energyconf.detach().cpu().numpy()
+        return pred, energyconf
+
     def set_hyperparam(self, hyperparam: list):
         self.percentile_high = hyperparam[0]
         self.percentile_low = hyperparam[1]
@@ -62,10 +78,8 @@ class VRAPostprocessor(BasePostprocessor):
                                             self.percentile_high)
         self.threshold_low = np.percentile(self.activation_log.flatten(),
                                            self.percentile_low)
-        print('Threshold at percentile {:2d} over id data is: {}'.format(
-            self.percentile_high, self.threshold_high))
-        print('Threshold at percentile {:2d} over id data is: {}'.format(
-            self.percentile_low, self.threshold_low))
+        print(f'Threshold at percentile high {self.percentile_high} over id data is: {self.threshold_high}')
+        print(f'Threshold at percentile low {self.percentile_low} over id data is: {self.threshold_low}')
 
     def get_hyperparam(self):
         return [self.percentile_high, self.percentile_low]

@@ -42,17 +42,17 @@ class VIMPostprocessor(BasePostprocessor):
             ec = EmpiricalCovariance(assume_centered=True)
             ec.fit(feature_id_train - self.u)
             eig_vals, eigen_vectors = np.linalg.eig(ec.covariance_)
-            
+
             self.feature_id_train = feature_id_train
             self.eigen_vectors = eigen_vectors
             self.eig_vals = eig_vals
-            
+
             self._compute_NS_and_alpha()
 
             self.setup_flag = True
         else:
             pass
-        
+
     def _compute_NS_and_alpha(self):
         self.NS = np.ascontiguousarray(
             (self.eigen_vectors.T[np.argsort(self.eig_vals * -1)[self.dim:]]).T)
@@ -78,7 +78,7 @@ class VIMPostprocessor(BasePostprocessor):
 
     def set_hyperparam(self, hyperparam: list):
         self.dim = hyperparam[0]
-        if self.setup_flag:  
+        if self.setup_flag:
             self._compute_NS_and_alpha()
 
     def get_hyperparam(self):

@@ -1,4 +1,5 @@
 import torch.nn as nn
+import torch
 
 
 class ReactNet(nn.Module):
@@ -18,6 +19,15 @@ class ReactNet(nn.Module):
         feature = feature.view(feature.size(0), -1)
         logits_cls = self.backbone.get_fc_layer()(feature)
         return logits_cls
+
+    def threshold(self, features, threshold):
+        device = next(self.backbone.parameters()).device
+        threshold = torch.tensor(threshold, device=device)
+        features = features.to(device)
+        features = features.clip(max=threshold)
+        logits_cls = self.backbone.get_fc_layer()(features)
+        return logits_cls
+
 
     def get_fc(self):
         fc = self.backbone.fc

@@ -54,12 +54,12 @@ def tensor2list(x):
 
 def G_p(ob, p):
     temp = ob.detach()
-    
+
     temp = temp**p
     temp = temp.reshape(temp.shape[0],temp.shape[1],-1)
-    temp = ((torch.matmul(temp,temp.transpose(dim0=2,dim1=1)))).sum(dim=2) 
+    temp = ((torch.matmul(temp,temp.transpose(dim0=2,dim1=1)))).sum(dim=2)
     temp = (temp.sign()*torch.abs(temp)**(1/p)).reshape(temp.shape[0],-1)
-    
+
     return temp
 
 def delta(mins, maxs, x):
@@ -75,7 +75,7 @@ class FeatureExtractor(torch.nn.Module):
         self.feat_list = list()
         def _hook_fn(_, input, output):
             self.feat_list.append(output)
-        
+
         # To set a different layer, you must use this function:
         def hook_layers(torch_model):
             hooked_layers = list()
@@ -89,18 +89,18 @@ class FeatureExtractor(torch.nn.Module):
             for lay in layers:
                 regs_layers.append(lay.register_forward_hook(_hook_fn))
             return regs_layers
-        
+
         ## Setting the hook
         hl = hook_layers (torch_model)
         self.rgl = register_layers (hl)
         # print(f"{len(self.rgl)} Features")
-    
+
     def forward(self, x, return_feature_list=True):
         preds = self.torch_model(x)
         list = self.feat_list.copy()
         self.feat_list.clear()
         return preds, list
-    
+
     def destroy_hooks(self):
         for lay in self.rgl:
             lay.remove()
@@ -127,7 +127,7 @@ def sample_estimator(model, train_loader, num_classes, powers):
                         gram_features[layer_idx][power][class_] = gram_feature[label==class_]
                     else:
                         gram_features[layer_idx][power][class_] = torch.cat([gram_features[layer_idx][power][class_],gram_feature[label==class_]],dim=0)
-    
+
     val_idxs = {}
     train_idxs = {}
     for c in class_counts:
@@ -148,8 +148,7 @@ def sample_estimator(model, train_loader, num_classes, powers):
                 class_deltas += delta(mins[layer_idx,power,class_],
                                 maxs[layer_idx,power,class_],
                                 gram_features[layer_idx][power][class_][val])
-            if total_delta is None:
-                total_delta = class_deltas 
+            if total_delta is None:                total_delta = class_deltas
             else:
                 total_delta = torch.cat([total_delta,class_deltas],dim=0)
         normalize_factors.append(total_delta.mean(dim=0,keepdim=True))

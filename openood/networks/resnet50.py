@@ -1,4 +1,5 @@
 from torchvision.models.resnet import Bottleneck, ResNet
+import torch
 
 
 class ResNet50(ResNet):
@@ -42,6 +43,15 @@ class ResNet50(ResNet):
         feature = feature.view(feature.size(0), -1)
         logits_cls = self.fc(feature)
 
+        return logits_cls
+
+    def threshold(self, features, threshold):
+        device = next(self.backbone.parameters()).device
+        threshold = torch.tensor(threshold, device=device)
+        features = features.to(device)
+        features = features.clip(max=threshold)
+        features = features.view(features.size(0), -1)
+        logits_cls = self.fc(features)
         return logits_cls
 
     def intermediate_forward(self, x, layer_index):

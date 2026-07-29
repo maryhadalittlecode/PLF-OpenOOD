@@ -22,8 +22,18 @@ class ASHPostprocessor(BasePostprocessor):
         energyconf = torch.logsumexp(output.data.cpu(), dim=1)
         return pred, energyconf
 
+    @torch.no_grad()
+    def postprocess_on_cached_feats(self, net, last_layer):
+        output = net.threshold(last_layer, self.percentile)
+        _, pred = torch.max(output, dim=1)
+        pred = pred.detach().cpu().numpy()
+        energyconf = torch.logsumexp(output.data.cpu(), dim=1)
+        energyconf = energyconf.detach().cpu().numpy()
+        return pred, energyconf
+
     def set_hyperparam(self, hyperparam: list):
         self.percentile = hyperparam[0]
+        print(f'set percentile to {self.percentile}')
 
     def get_hyperparam(self):
         return self.percentile

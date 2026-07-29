@@ -21,6 +21,17 @@ class ASHNet(nn.Module):
         logits_cls = self.backbone.get_fc_layer()(feature)
         return logits_cls
 
+
+    def threshold(self, features, percentile):
+        device = next(self.backbone.parameters()).device
+        percentile = torch.tensor(percentile, device=device)
+        features = features.to(device)
+        features = ash_b(features.view(features.size(0), -1, 1, 1), percentile.cpu())
+        features = features.view(features.size(0), -1)
+        logits_cls = self.backbone.get_fc_layer()(features)
+        return logits_cls
+
+
     def get_fc(self):
         fc = self.backbone.fc
         return fc.weight.cpu().detach().numpy(), fc.bias.cpu().detach().numpy()
