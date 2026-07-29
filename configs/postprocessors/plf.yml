@@ -11,16 +11,26 @@ postprocessor:
     m2: -2.0
 
   postprocessor_sweep:
-    y_start: [-2.0, 1]
-    y_end: [-1, 5.0]
-    delta_y: [0.5, 2.0]
+    y_start: [-2.0, 2.0]
+    y_end: [-2.0, 2.0]
+    delta_y: [0, 5.0]
     q1: [0.15, 0.85]
-    u: [0.00, 0.9]
-    m1: [0.0, 2]
-    m2: [-2, 4.0]
+    u: [0.0, 1]
+    m1: [0.0, 2.0]
+    m2: [-3.0, 3.0]
+
+    # previous
+    # y_start: [-5.0, 0.0]
+    # y_end: [0.0, 5.0]
+    # delta_y: [0.0, 5.0]
+    # q1: [0.1, 0.8]
+    # u: [0.00, 1.0]
+    # m1: [0.0, 5.0]
+    # m2: [-5.0, 5.0]
+
 
     bo_training:
       acq_func: "gp_hedge"
-      n_init: 150
-      n_bo_points: 5
+      n_init: 80
+      n_bo_points: 20
       bo_batch: 5
