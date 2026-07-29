@@ -178,4 +178,4 @@ local/
 outputs/*
 results/*
 scripts_local/*
-
+~/*
