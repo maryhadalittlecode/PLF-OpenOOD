@@ -166,10 +166,9 @@ class Evaluator:
         if (self.postprocessor.APS_mode
                 and not self.postprocessor.hyperparam_search_done):
             print("Performing hyperparameter search for postprocessor...")
-            # self.hyperparam_search_bayesion()
             if postprocessor_name == "plf" or postprocessor_name == "react" or postprocessor_name == "ash" or postprocessor_name == "vra":
                 print("=======Starting Bo =========")
-                self.hyperparam_search_bayesion()
+                self.hyperparam_search_bayesian()
             else:
                 self.hyperparam_search()
 
@@ -390,7 +389,7 @@ class Evaluator:
         print(u'\u2500' * 70, flush=True)
         print('', flush=True)
 
-    def hyperparam_search_bayesion(self):
+    def hyperparam_search_bayesian(self):
         print("Starting automatic parameter search (BO)")
         from skopt import Optimizer
         from skopt.space import Real
@@ -435,6 +434,7 @@ class Evaluator:
 
         # Bo Training args
         bo_training_args = self.postprocessor.args_dict["bo_training"]
+        print("====bo_training_args====", bo_training_args)
 
         # init acq_func
         acq_map = {"gp_hedge": "gp_hedge", "ei": "EI", "pi": "PI", "lcb": "LCB"} # used gp_hedge as a default first choice
@@ -469,12 +469,12 @@ class Evaluator:
         id_layer_list, id_gt = self.postprocessor.cache_inference(
             self.net, self.dataloader_dict['id']['val'], progress=True)
 
-        pred_cached, conf_cached = (
-            self.postprocessor.postprocess_on_cached_feats(
-                self.net,
-                id_layer_list
-            )
-        )
+        # pred_cached, conf_cached = (
+        #     self.postprocessor.postprocess_on_cached_feats(
+        #         self.net,
+        #         id_layer_list
+        #     )
+        # )
 
         ood_layer_list, ood_gt = self.postprocessor.cache_inference(
             self.net, self.dataloader_dict['ood']['val'], progress=True)
