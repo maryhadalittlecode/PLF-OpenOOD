@@ -144,6 +144,9 @@ python scripts/eval_ood.py \
     --save-csv
 ```
 
+## PLF Results
+All PLF checkpoints and experimental results reported in the paper are saved under:
+OpenOOD/plf_results/
 
 
 ## Acknowledgements
@@ -152,4 +155,3 @@ This implementation builds on:
 
 - [OpenOOD](https://github.com/Jingkang50/OpenOOD) for OOD datasets, pretrained classifiers, evaluation pipelines, and metrics;
 - [BROAD](https://github.com/ServiceNow/broad) for broad OOD and covariate-shift dataset preparation; and
-
