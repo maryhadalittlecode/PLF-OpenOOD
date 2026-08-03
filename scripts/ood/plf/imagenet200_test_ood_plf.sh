@@ -12,9 +12,9 @@ export CUDA_VISIBLE_DEVICES=0
 # ood
 python scripts/eval_ood.py \
     --id-data imagenet200 \
-    --root ~/workspace/OpenOOD/outputs/plf/imagenet200_resnet18_224x224_base_e90_lr0.1_default  \
+    --root outputs/plf/imagenet200_resnet18_224x224_base_e90_lr0.1_default  \
     --postprocessor plf \
-    --save-score --save-csv  2>&1 | tee ~/workspace/OpenOOD/outputs/plf/imagenet200_resnet18_224x224_base_e90_lr0.1_default/eval_results_2.log
+    --save-score --save-csv
 
 # full-spectrum ood
 # python scripts/eval_ood.py \

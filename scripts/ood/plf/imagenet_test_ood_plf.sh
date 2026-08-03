@@ -21,4 +21,5 @@ python scripts/eval_ood_imagenet.py \
    --tvs-pretrained \
    --arch resnet50 \
    --postprocessor plf \
-   --save-score --save-csv  2>&1 | tee ~/workspace/OpenOOD/outputs/plf/imagenet/eval_results_2.log
+   --save_path "outputs/plf/" \
+   --save-score --save-csv

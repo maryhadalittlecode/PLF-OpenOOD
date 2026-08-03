@@ -7,6 +7,6 @@ export CUDA_VISIBLE_DEVICES=1
 # multiple runs
 python scripts/eval_ood.py \
    --id-data cifar100 \
-   --root ~/workspace/OpenOOD/outputs/plf/cifar100_resnet18_32x32_base_e100_lr0.1_default \
+   --root outputs/plf/cifar100_resnet18_32x32_base_e100_lr0.1_default \
    --postprocessor plf \
-   --save-score --save-csv 2>&1 | tee  ~/workspace/OpenOOD/outputs/plf/cifar100_resnet18_32x32_base_e100_lr0.1_default/eval_results_2.log
+   --save-score --save-csv
