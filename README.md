@@ -107,17 +107,6 @@ The search parameters must be listed or read in this exact order:
 y_start, y_end, delta_y, q1, u, m1, m2
 ```
 
-## Bayesian optimization
-
-PLF uses [`scikit-optimize`](https://scikit-optimize.github.io/) with a Gaussian-process surrogate. The procedure is:
-
-1. Run the frozen classifier once and cache the ID and OOD validation features.
-2. Evaluate the initial randomly selected hyperparameter configurations.
-3. Fit and update the Gaussian-process surrogate.
-4. Propose new configurations with the configured acquisition function.
-5. Select the configuration with the highest validation AUROC.
-6. Apply that configuration during final OOD evaluation.
-
 
 ## Running PLF
 
@@ -154,4 +143,4 @@ OpenOOD/plf_results/
 This implementation builds on:
 
 - [OpenOOD](https://github.com/Jingkang50/OpenOOD) for OOD datasets, pretrained classifiers, evaluation pipelines, and metrics;
-- [BROAD](https://github.com/ServiceNow/broad) for broad OOD and covariate-shift dataset preparation; and
+- [BROAD](https://github.com/ServiceNow/broad) for broad OOD and covariate-shift dataset preparation
