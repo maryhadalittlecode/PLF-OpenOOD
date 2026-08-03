@@ -31,7 +31,7 @@ scripts/eval_ood.py
 
 ### 1. Create the environment
 
-Create and activate the environment by following [`install_openood.md`](install_openood.md). Then install this repository in editable mode from its root:
+Create and activate the environment by following [`install_openood.md`](install_openood.md). 
 
 ```bash
 python -m pip install -U pip setuptools wheel
