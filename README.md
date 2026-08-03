@@ -18,7 +18,6 @@ openood/postprocessors/plf_postprocessor.py
 
 openood/networks/plf_net.py
     PLF network wrapper for extracting and transforming penultimate-layer
-    features before passing them through the pretrained classifier head
 
 scripts/ood/plf/
     Example scripts for PLF hyperparameter tuning and evaluation
