@@ -274,13 +274,13 @@ DATA_INFO = {
         'ood': {
             'val': {
                 # OPENOOD Standard
-                # 'data_dir': 'images_largescale/',
-                # 'imglist_path':
-                # 'benchmark_imglist/imagenet/val_openimage_o.txt'
-                # SSB
                 'data_dir': 'images_largescale/',
                 'imglist_path':
-                'benchmark_imglist/imagenet/ablation/val_test_ssb_hard.txt'
+                'benchmark_imglist/imagenet/val_openimage_o.txt'
+                # SSB
+                # 'data_dir': 'images_largescale/',
+                # 'imglist_path':
+                # 'benchmark_imglist/imagenet/ablation/val_test_ssb_hard.txt'
                 # NICO
                 # 'data_dir': 'images_largescale/',
                 # 'imglist_path':
@@ -299,11 +299,11 @@ DATA_INFO = {
                 # 'benchmark_imglist/imagenet/ablation/val_test_openimage_o.txt'
             },
             'near': {
-                # 'datasets': ['ssb_hard', 'ninco', 'imagenet_c', "imagenet_v2", 'imagenet_r', \
-                #              'BROAD_adversarial_autoattack', 'BROAD_adversarial_pgd', \
-                #              'BROAD_synthetic_diffusion', 'BROAD_synthetic_gan', \
-                #              'BROAD_CoComageNet'],
-                'datasets': ['ssb_hard_ablation', 'ninco_ablation', 'ssb_hard', 'ninco'],
+                'datasets': ['ssb_hard', 'ninco', 'imagenet_c', "imagenet_v2", 'imagenet_r', \
+                             'BROAD_adversarial_autoattack', 'BROAD_adversarial_pgd', \
+                             'BROAD_synthetic_diffusion', 'BROAD_synthetic_gan', \
+                             'BROAD_CoComageNet'],
+                # 'datasets': ['ssb_hard_ablation', 'ninco_ablation', 'ssb_hard', 'ninco'],
                 'ssb_hard': {
                     'data_dir': 'images_largescale/',
                     'imglist_path':
@@ -369,8 +369,8 @@ DATA_INFO = {
                 },
             },
             'far': {
-                # 'datasets': ['inaturalist', 'textures', 'openimage_o'],
-                'datasets': ['inaturalist_ablation', 'textures_ablation', 'openimage_o_ablation', 'inaturalist', 'textures', 'openimage_o'],
+                'datasets': ['inaturalist', 'textures', 'openimage_o'],
+                # 'datasets': ['inaturalist_ablation', 'textures_ablation', 'openimage_o_ablation', 'inaturalist', 'textures', 'openimage_o'],
                 'inaturalist': {
                     'data_dir':
                     'images_largescale/',
