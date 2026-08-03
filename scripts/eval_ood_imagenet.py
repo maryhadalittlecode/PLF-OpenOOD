@@ -177,12 +177,22 @@ metrics = evaluator.eval_ood(fsood=args.fsood)
 # saving and recording
 if args.save_csv:
     saving_root = os.path.join(args.save_path, 'ood' if not args.fsood else 'fsood')
-    
+
     os.makedirs(saving_root, exist_ok=True)
-    if not os.path.isfile(
-            os.path.join(saving_root, f'{postprocessor_name}.csv')):
-        metrics.to_csv(os.path.join(saving_root, f'{postprocessor_name}.csv'),
-                       float_format='{:.2f}'.format)
+
+    if not os.path.isdir(saving_root):
+        raise RuntimeError(
+            f"Failed to create output directory: {saving_root}"
+        )
+
+    csv_path = os.path.join(
+        saving_root,
+        f"{postprocessor_name}.csv",
+    )
+    print(f"[CSV] Saving results to: {csv_path}")
+
+    metrics.to_csv(os.path.join(saving_root, f'{postprocessor_name}.csv'),
+        float_format='{:.2f}'.format)
 
 if args.save_score:
     score_save_root = os.path.join(args.save_path, 'scores')
