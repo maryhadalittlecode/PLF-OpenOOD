@@ -1,0 +1,16 @@
+                               FPR@95  AUROC  AUPR_IN  AUPR_OUT   ACC
+ssb_hard                       74.62  72.64    71.66     72.12 76.19
+ninco                          52.74  83.66    97.40     42.27 76.19
+imagenet_c                     65.29  84.70    95.30     66.66 76.19
+imagenet_v2                    91.30  58.09    85.57     22.77 76.19
+imagenet_r                     54.28  86.27    89.95     79.63 76.19
+BROAD_adversarial_autoattack   58.24  86.70    97.94     55.64 76.19
+BROAD_adversarial_pgd          84.77  62.09    93.62     14.49 76.19
+BROAD_synthetic_diffusion      74.12  72.03    82.30     55.96 76.19
+BROAD_synthetic_gan            91.26  53.97    68.43     38.79 76.19
+BROAD_CoComageNet              74.38  65.99    99.89      0.31 76.19
+nearood                        72.10  72.61    88.21     44.86 76.19
+inaturalist                    12.87  97.27    99.36     89.40 76.19
+textures                       10.34  97.80    99.73     86.90 76.19
+openimage_o                    27.93  93.64    97.64     84.64 76.19
+farood                         17.05  96.24    98.91     86.98 76.19
